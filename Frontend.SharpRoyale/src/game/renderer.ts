@@ -165,9 +165,15 @@ function renderEntity(
     renderDirection = (180 - renderDirection + 360) % 360;
   }
 
-  const drawWidth = sizeW * tileWidth;
-  const drawHeight = sizeH * tileHeight;
+  let drawWidth = sizeW * tileWidth;
+  let drawHeight = sizeH * tileHeight;
   const radians = (renderDirection * Math.PI) / 180;
+
+  if (entityData.isConstruction) {
+    // Additional size to give that 2.5D look
+    drawHeight += tileWidth;
+    drawHeight += tileHeight;
+  }
 
   ctx.save();
   ctx.translate(centerX, centerY);
