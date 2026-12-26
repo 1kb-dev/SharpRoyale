@@ -2,6 +2,8 @@ import arrowSprite from "../assets/sprites/arrow.png";
 import kingSprite from "../assets/sprites/king.png";
 import larrySprite from "../assets/sprites/larry.png";
 import towerSprite from "../assets/sprites/tower.png";
+import archerSprite from "../assets/sprites/archer.png";
+import blobSprite from "../assets/sprites/blob.png";
 
 export const PROJECTILE_SPRITES: Record<number, string> = {
   0: arrowSprite,
@@ -11,6 +13,7 @@ export const ENTITY_SPRITES: Record<number, string> = {
   1: towerSprite,
   2: kingSprite,
   3: larrySprite,
+  4: archerSprite,
 };
 
 const spriteCache = new Map<string, HTMLImageElement>();

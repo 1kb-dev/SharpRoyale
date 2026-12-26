@@ -30,7 +30,7 @@ public class GameEngine(TickClientFeedback tickClientFeedback)
 
         DeployPlayerDecks(m.Players.p1, m.Players.p2, m);
 
-        await Task.Delay(5000);
+        await Task.Delay(1000);
         DebugHelper.StartTime(20);
         while (true)
         {

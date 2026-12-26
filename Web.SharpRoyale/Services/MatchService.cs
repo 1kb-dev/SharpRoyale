@@ -18,10 +18,22 @@ public class MatchService(GameEngine engine)
         var newMatch = new Match(matchId: nextMatchId, players: orderedPlayers);
         _matches.TryAdd(nextMatchId, newMatch);
 
-        _ = engine.RunGameLoop(newMatch);
+        _ = RunSafely(() => engine.RunGameLoop(newMatch));
 
         return nextMatchId;
     }
+
+    private static async Task RunSafely(Func<Task> work)
+{
+    try
+    {
+        await work();
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine($"Game loop failed: {ex}");
+    }
+}
 
     private static (Player p1, Player p2) GetOrderedPlayers((Player p1, Player p2) match)
     {
@@ -62,7 +74,7 @@ public class MatchService(GameEngine engine)
         // TODO: Needs to be a Result instead
         return true;
     }
-    
+
     public void DisconnectPlayerFromMatch(int matchId, int playerId)
     {
         GetMatchFromId(matchId).GetPlayerFromId(playerId).isConnected = false;

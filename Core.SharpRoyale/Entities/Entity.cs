@@ -132,4 +132,5 @@ public enum EntityId
     Tower = 1,
     King = 2,
     Larry = 3,
+    Archer = 4
 }

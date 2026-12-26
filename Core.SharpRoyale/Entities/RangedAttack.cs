@@ -2,7 +2,7 @@ using Core.SharpRoyale.GameServices.ActionListService;
 
 namespace Core.SharpRoyale;
 
-public class RangedAttack() : IAttackBehavior
+public class RangedAttack : IAttackBehavior
 {
     public required ProjectileType ProjectileType { get; init; }
 
@@ -11,3 +11,20 @@ public class RangedAttack() : IAttackBehavior
         ActionListService.AppendActionListAttackRanged(new ActionListValueAttackRanged(self, target), match);
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,5 +1,5 @@
-let currentDeck: number[] = [3, 3, 3, 3];
-let pendingCardsQueue: number[] = [1, 2, 3, 1];
+let currentDeck: number[] = [4, 4, 3, 3];
+let pendingCardsQueue: number[] = [4, 3, 3, 3];
 
 export function getDeck() {
   return currentDeck;

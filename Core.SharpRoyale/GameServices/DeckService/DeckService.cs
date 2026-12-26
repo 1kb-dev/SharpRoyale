@@ -38,14 +38,6 @@ public static class DeckService
         throw new NotImplementedException();
     }
 
-    public static Entity GetEntityFromId(int id, int playerId, Match match) // TODO: looking at this again it looks smelly
-    {
-        return id switch
-        {
-            1 => new Tower(playerId, match),
-            2 => new King(playerId, match),
-            3 => new Larry(playerId, match),
-            _ => throw new Exception("Unkown id"),
-        };
-    }
+    public static Entity GetEntityFromId(int id, int playerId, Match match) =>
+        EntityCatalog.CreateEntity(id, playerId, match);
 }
