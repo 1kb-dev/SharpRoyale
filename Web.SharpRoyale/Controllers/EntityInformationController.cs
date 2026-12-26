@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Core.SharpRoyale.EntityModel;
 
 namespace Web.SharpRoyale.Controllers;
 

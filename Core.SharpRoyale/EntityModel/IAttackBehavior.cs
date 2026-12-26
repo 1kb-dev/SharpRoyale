@@ -1,5 +1,5 @@
 
-namespace Core.SharpRoyale;
+namespace Core.SharpRoyale.EntityModel;
 
 public interface IAttackBehavior
 {

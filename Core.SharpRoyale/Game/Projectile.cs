@@ -1,14 +1,15 @@
 using Core.SharpRoyale.GameServices.ActionListService;
 using Core.SharpRoyale.GameServices.NavigationService;
+using Core.SharpRoyale.EntityModel;
 
 namespace Core.SharpRoyale;
 
-public class Projectile(ProjectileType projectileType ,int id, Entity attacker, Entity victim)
+public class Projectile(ProjectileType projectileType, int id, Entity attacker, Entity victim)
 {
     public ProjectileType ProjectileType = projectileType;
     public int Id { get; } = id;
-    public Entity Attacker { get; } =  attacker;
-    public Entity Victim { get; } =  victim;
+    public Entity Attacker { get; } = attacker;
+    public Entity Victim { get; } = victim;
     public Position Position { get; set; } = attacker.Pos;
     public int Direction { get; } = NavigationService.GetDirection(attacker.Pos, victim.Pos);
     public int Speed { get; } = GetSpeed(projectileType);

@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using Core.SharpRoyale;
+using Core.SharpRoyale.EntityModel;
 using Core.SharpRoyale.GameServices.ActionListService;
 using Core.SharpRoyale.GameServices.DeckService;
 using Core.SharpRoyale.GameServices.UserInteractionService;

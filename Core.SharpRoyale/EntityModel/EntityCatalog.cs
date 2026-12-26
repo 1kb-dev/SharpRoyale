@@ -1,4 +1,4 @@
-namespace Core.SharpRoyale.Entities;
+namespace Core.SharpRoyale.EntityModel;
 
 public static class EntityCatalog
 {

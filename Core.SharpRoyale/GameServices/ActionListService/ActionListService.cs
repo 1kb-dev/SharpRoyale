@@ -1,4 +1,6 @@
-﻿namespace Core.SharpRoyale.GameServices.ActionListService;
+﻿using Core.SharpRoyale.EntityModel;
+
+namespace Core.SharpRoyale.GameServices.ActionListService;
 
 public record ActionElement(ActionListOption Option, ActionListValue Values, DateTime Time);
 
@@ -91,7 +93,7 @@ public static class ActionListService
 
     private static Position NormalizeCenterForSize(Position position, int entityId)
     {
-        (int width, int height) = Entities.EntityCatalog.GetSize(entityId);
+        (int width, int height) = EntityCatalog.GetSize(entityId);
         double x = SnapToParity(position.X, width);
         double y = SnapToParity(position.Y, height);
         return new Position(x, y);

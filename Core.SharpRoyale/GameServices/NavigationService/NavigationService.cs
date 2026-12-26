@@ -1,4 +1,4 @@
-﻿using Core.SharpRoyale.Entities;
+﻿using Core.SharpRoyale.EntityModel;
 using Core.SharpRoyale.GameServices.ActionListService;
 
 namespace Core.SharpRoyale.GameServices.NavigationService;
@@ -12,7 +12,10 @@ public static class NavigationService
     };
 
     // 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18
-    public static (Position, Entity?) GetNextNavigation(Entity entity, Match match, double deltaTime)
+    public static (
+        Position,
+        Entity?
+    ) GetNextNavigation(Entity entity, Match match, double deltaTime)
     {
         (Position navTarget, Entity? navTargetEntity) = GetNavigationTarget(entity, match);
         Position newPosition = GetStep(navTarget, entity, deltaTime);
@@ -22,7 +25,10 @@ public static class NavigationService
     }
 
 
-    private static Position GetStep(Position navTarget, Entity entity, double deltaTime)
+    private static Position GetStep(
+        Position navTarget,
+        Entity entity,
+        double deltaTime)
     {
 
         double dx = navTarget.X - entity.Pos.X;
@@ -100,7 +106,10 @@ public static class NavigationService
         return closestEntity;
     }
 
-    private static (Position, Entity?) GetNavigationTarget(Entity entity, Match match)
+    private static (
+        Position,
+        Entity?
+    ) GetNavigationTarget(Entity entity, Match match)
     {
         bool logs = false;
         double closestDistanceSquared = double.MaxValue;
@@ -200,14 +209,18 @@ public static class NavigationService
             : entity.Pos.Y <= BridgePositions[0].Y - 1;
     }
 
-    private static Position GetExitBridgeTarget(Entity entity, Position bridgePosition)
+    private static Position GetExitBridgeTarget(
+        Entity entity,
+        Position bridgePosition)
     {
         return entity.IsMirrored
             ? new Position(entity.Pos.X, bridgePosition.Y + 1)
             : new Position(entity.Pos.X, bridgePosition.Y - 1);
     }
 
-    private static Position GetEnterBridgeTarget(Entity entity, Position bridgePosition)
+    private static Position GetEnterBridgeTarget(
+        Entity entity,
+        Position bridgePosition)
     {
         return entity.IsMirrored
             ? new Position(bridgePosition.X, bridgePosition.Y - 1)
@@ -221,7 +234,9 @@ public static class NavigationService
         return entity;
     }
 
-    public static Position GetCollisionPoint(Entity entity, Entity target)
+    public static Position GetCollisionPoint(
+        Entity entity,
+        Entity target)
     {
         double dx = target.Pos.X - entity.Pos.X;
         double dy = target.Pos.Y - entity.Pos.Y;
@@ -285,7 +300,9 @@ public static class NavigationService
         );
     }
 
-    public static double GetDistanceToHitbox(Entity a, Entity b)
+    public static double GetDistanceToHitbox(
+        Entity a,
+        Entity b)
     {
         double dx = a.Pos.X - b.Pos.X;
         double dy = a.Pos.Y - b.Pos.Y;
@@ -295,7 +312,9 @@ public static class NavigationService
         return Math.Max(centerDistance - a.HitboxRadius - b.HitboxRadius, 0);
     }
 
-    public static double GetDistanceToConstruction(Entity a, Entity b)
+    public static double GetDistanceToConstruction(
+        Entity a,
+        Entity b)
     {
         double dx = Math.Abs(a.Pos.X - b.Pos.X) - b.Width / 2.0;
         double dy = Math.Abs(a.Pos.Y - b.Pos.Y) - b.Height / 2.0;
@@ -316,7 +335,9 @@ public static class NavigationService
         return Math.Max(centerDistance, 0);
     }
 
-    private static bool IsWithinAggroRange(Entity entity, Entity target)
+    private static bool IsWithinAggroRange(
+        Entity entity,
+        Entity target)
     {
         return (GetDistanceToHitbox(entity, target) <= entity.AggroRange);
     }

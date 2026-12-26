@@ -1,3 +1,5 @@
+using Core.SharpRoyale.EntityModel;
+
 namespace Core.SharpRoyale.GameServices.ActionListService;
 
 public abstract record ActionListValue;
@@ -11,7 +13,9 @@ public record ActionListValueDespawn(int Id)
 
 public record ActionListValueMove(Position Position, int EntityId, int Direction) : ActionListValue;
 public record ActionListValueAttackMelee(int AttackerId, int VictimId) : ActionListValue;
-public record ActionListValueAttackRanged(Entity Attacker, Entity Victim) : ActionListValue;
+public record ActionListValueAttackRanged(
+    Entity Attacker,
+    Entity Victim) : ActionListValue;
 
 public record ActionListValueVictory(int PlayerId): ActionListValue;
 

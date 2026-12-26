@@ -1,10 +1,12 @@
 using Core.SharpRoyale.GameServices.ActionListService;
 
-namespace Core.SharpRoyale.Entities;
+using Core.SharpRoyale.EntityModel;
 
-public class Archer(int? owner, Match? match) : Entity(owner, match)
+namespace Core.SharpRoyale.EntityModel.Entities;
+
+public class Larry(int? owner, Match? match) : Entity(owner, match)
 {
-    public override EntityId EntityId { get; } = EntityId.Archer;
+    public override EntityId EntityId { get; } = EntityId.Larry;
     public override int Width { get; } = 1;
     public override int Height { get; } = 1;
     public override int ElixirCost { get; } = 1;
@@ -12,10 +14,10 @@ public class Archer(int? owner, Match? match) : Entity(owner, match)
     public override int Speed { get; } = 1;
     public override bool IsConstruction { get; } = false;
     public override float HitboxRadius { get; } = 0.5f;
-    public override float AttackDistance { get; } = 10f;
-    internal override IAttackBehavior AttackBehavior { get; init; } = new RangedAttack() { ProjectileType = ProjectileType.Arrow };
-    protected override double AttackSpeed { get; } = 1;
-    public override int Damage { get; } = 1;
+    public override float AttackDistance { get; } = 0.1f;
+    internal override IAttackBehavior AttackBehavior { get; init; } = new MeleeAttack();
+    protected override double AttackSpeed { get; } = 2;
+    public override int Damage { get; } = 9999; // Dev purposes.
     protected override int Health { get; set; } = 10;
 
 

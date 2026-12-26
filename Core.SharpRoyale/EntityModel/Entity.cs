@@ -2,7 +2,7 @@
 using Core.SharpRoyale.GameServices.AttackService;
 using Core.SharpRoyale.GameServices.NavigationService;
 
-namespace Core.SharpRoyale;
+namespace Core.SharpRoyale.EntityModel;
 
 public abstract class Entity(int? owner, Match? match)
 {

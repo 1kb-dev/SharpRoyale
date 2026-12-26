@@ -1,4 +1,4 @@
-﻿using Core.SharpRoyale.Entities;
+﻿using Core.SharpRoyale.EntityModel;
 
 namespace Core.SharpRoyale.GameServices.DeckService;
 

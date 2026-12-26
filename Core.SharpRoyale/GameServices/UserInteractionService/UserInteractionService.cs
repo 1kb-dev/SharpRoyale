@@ -1,4 +1,5 @@
 ﻿using Core.SharpRoyale.GameServices.ActionListService;
+using Core.SharpRoyale.EntityModel;
 
 namespace Core.SharpRoyale.GameServices.UserInteractionService;
 

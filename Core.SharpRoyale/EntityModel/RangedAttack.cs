@@ -1,6 +1,6 @@
 using Core.SharpRoyale.GameServices.ActionListService;
 
-namespace Core.SharpRoyale;
+namespace Core.SharpRoyale.EntityModel;
 
 public class RangedAttack : IAttackBehavior
 {

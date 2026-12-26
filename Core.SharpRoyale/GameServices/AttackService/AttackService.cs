@@ -1,4 +1,5 @@
 using Core.SharpRoyale.GameServices.NavigationService;
+using Core.SharpRoyale.EntityModel;
 namespace Core.SharpRoyale.GameServices.AttackService;
 
 public static class AttackService
@@ -8,7 +9,11 @@ public static class AttackService
         victim.ProcessDamage(attacker.Damage);
     }
 
-    public static Projectile CreateProjectile(ProjectileType projectileType, Entity attacker, Entity victim, Match match)
+    public static Projectile CreateProjectile(
+        ProjectileType projectileType,
+        Entity attacker,
+        Entity victim,
+        Match match)
     {
         Projectile proj = new Projectile(projectileType, match.GetNextEntityId(), attacker, victim);
         match.Map.Projectiles.Add(proj);

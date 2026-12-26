@@ -1,5 +1,6 @@
 ﻿using Core.SharpRoyale.GameServices.ActionListService;
 using Core.SharpRoyale.GameServices.UserInteractionService;
+using Core.SharpRoyale.EntityModel;
 
 namespace Core.SharpRoyale.GameServices.SpawnService;
 
