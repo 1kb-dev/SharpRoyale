@@ -1,7 +1,5 @@
 using Core.SharpRoyale.GameServices.ActionListService;
 
-using Core.SharpRoyale.EntityModel;
-
 namespace Core.SharpRoyale.EntityModel.Entities;
 
 public class Larry(int? owner, Match? match) : Entity(owner, match)

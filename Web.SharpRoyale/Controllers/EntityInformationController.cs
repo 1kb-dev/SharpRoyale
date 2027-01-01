@@ -14,6 +14,12 @@ public class EntityInformationController: ControllerBase
         return Ok(EntityInformation);
     }
 
+    [HttpGet("cards")]
+    public ActionResult<IReadOnlyList<CardCatalog.CardInfoDto>> GetCards()
+    {
+        return Ok(CardCatalog.CardInformation);
+    }
+
     private static IReadOnlyList<EntityInfoDto> CreateEntityInformation()
     {
         var entityTypes = typeof(Entity).Assembly

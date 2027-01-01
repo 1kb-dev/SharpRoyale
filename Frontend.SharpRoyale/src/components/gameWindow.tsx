@@ -1,18 +1,14 @@
 import { useState, useEffect, useRef, use } from "react";
 import { connectToMatch } from "../services/WSconnection";
 import { sendSpawnAction } from "../services/gameRequests";
-import {
-  renderFrame,
-  setupCanvasResolution,
-  TILE_COLS,
-  TILE_ROWS,
-} from "../game/renderer";
+import { renderFrame, setupCanvasResolution, TILE_COLS, TILE_ROWS } from "../game/renderer";
 import { applyMatchEvent } from "../services/gameEvents";
 import DeckContainer from "./deckContainer";
-import { getCardEntityId, getDeck, useEntity } from "../services/deckService";
+import { getCardId, getDeck, initializeDeck, useEntity } from "../services/deckService";
 import { gameState } from "../game/gameState";
 import { preloadAllSprites } from "../game/spriteHandler";
 import { updateAllProjectiles } from "../game/Projectile";
+import { getWholeDeck } from "../hooks/getDeck";
 
 interface GameWindowProps {
   matchId: number | null;
@@ -28,10 +24,9 @@ const GameWindow = ({ matchId, setMatchId }: GameWindowProps) => {
   const [winnerId, setWinnerId] = useState<number | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeCard = useRef<number | null>(null);
-  const previewTile = useRef<{ x: number; y: number; valid: boolean } | null>(
-    null,
-  );
-  const [deck, setDeck] = useState<number[]>(getDeck());
+  const previewTile = useRef<{ x: number; y: number; valid: boolean } | null>(null);
+
+  const [deck, setDeck] = useState<number[] | null>(null);
 
   useEffect(() => {
     if (autoJoin) {
@@ -54,7 +49,7 @@ const GameWindow = ({ matchId, setMatchId }: GameWindowProps) => {
     let cancelled = false;
 
     const start = async () => {
-      await preloadAllSprites(); // ← once, before rendering begins
+      await preloadAllSprites();
       if (cancelled) return;
 
       const loop = () => {
@@ -77,10 +72,34 @@ const GameWindow = ({ matchId, setMatchId }: GameWindowProps) => {
 
   useEffect(() => {
     if (matchId == null) return;
-    const cleanup = connectToMatch(matchId, (event) => {
-      void applyMatchEvent(event, setWinnerId);
-    });
-    return cleanup;
+
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+
+    async function start(id: NonNullable<typeof matchId>) {
+      cleanup = connectToMatch(
+        id,
+        (event) => {
+          void applyMatchEvent(event, setWinnerId);
+        },
+        async () => {
+          const deck = await getWholeDeck();
+          if (cancelled) return;
+
+          if (deck.availableEntities.length > 0) {
+            initializeDeck(deck);
+            setDeck([...getDeck()]);
+          }
+        },
+      );
+    }
+
+    void start(matchId);
+
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
   }, [matchId]);
 
   const onPointerMove = (e: PointerEvent) => {
@@ -107,8 +126,8 @@ const GameWindow = ({ matchId, setMatchId }: GameWindowProps) => {
     if (gameState.winnerId !== null) return;
 
     if (previewTile.current?.valid && activeCard.current != null) {
-      let entityId = getCardEntityId(activeCard.current);
-      if (entityId == null) {
+      let cardId = getCardId(activeCard.current);
+      if (cardId == null) {
         console.error("Invalid card ID:", activeCard.current);
         return;
       }
@@ -120,16 +139,11 @@ const GameWindow = ({ matchId, setMatchId }: GameWindowProps) => {
 
       useEntity(activeCard.current);
       sendSpawnAction("Spawn", {
-        entityId: entityId,
+        cardId: cardId,
         Position: { x: previewTile.current.x, y: spawnY },
       });
       setDeck([...getDeck()]);
-      console.info(
-        "Spawn action sent for entityId:",
-        entityId,
-        "at position:",
-        previewTile.current,
-      );
+      console.info("Spawn action sent for cardId:", cardId, "at position:", previewTile.current);
     }
 
     activeCard.current = null;
@@ -147,32 +161,21 @@ const GameWindow = ({ matchId, setMatchId }: GameWindowProps) => {
   };
 
   return (
-    <div
-      className="game-window"
-      onDragStart={(e) => e.preventDefault()}
-    >
+    <div className="game-window" onDragStart={(e) => e.preventDefault()}>
       <canvas ref={canvasRef} draggable={false} />
       {matchId === null && <p>{matchStatus}</p>}
       {matchId === null && (
         <button
           disabled={isJoining}
           className="join-match-button"
-          onClick={() =>
-            handleJoinMatchClick(setMatchId, setMatchStatus, setIsJoining)
-          }
+          onClick={() => handleJoinMatchClick(setMatchId, setMatchStatus, setIsJoining)}
         >
           Join Before Its Too Late!!!
         </button>
       )}
-      <DeckContainer deck={deck} onCardPointerDown={handleCardPointerDown} />
+      {deck && <DeckContainer deck={deck} onCardPointerDown={handleCardPointerDown} />}
       {winnerId !== null && (
-        <div
-          className={`game-result ${
-            winnerId === gameState.playerId
-              ? "game-result--win"
-              : "game-result--lose"
-          }`}
-        >
+        <div className={`game-result ${winnerId === gameState.playerId ? "game-result--win" : "game-result--lose"}`}>
           <h1>{winnerId === gameState.playerId ? "Victory!" : "Defeat"}</h1>
         </div>
       )}

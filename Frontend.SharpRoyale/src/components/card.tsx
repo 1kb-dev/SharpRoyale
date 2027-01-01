@@ -1,27 +1,22 @@
 import React from "react";
-import { ENTITY_DATA } from "../game/EntityData";
-import { ENTITY_SPRITES } from "../game/spriteHandler";
+import { CARD_DATA } from "../game/CardData";
+import { getEntitySprite } from "../game/spriteHandler";
 
 interface CardProps {
-  entityId: number;
+  cardId: number;
   onPointerDown: (e: React.PointerEvent) => void;
 }
 
-const Card = ({ entityId, onPointerDown }: CardProps) => {
-  const entity = ENTITY_DATA[entityId];
-  const spritePath = ENTITY_SPRITES[entityId];
+const Card = ({ cardId, onPointerDown }: CardProps) => {
+  const card = CARD_DATA[cardId];
+  const spritePath = getEntitySprite(card?.imageId ?? -1);
 
-  // Entity metadata is fetched at startup; skip until it has arrived.
-  if (!entity || !spritePath) return null;
+  // Card and entity metadata are fetched at startup; skip until they have arrived.
+  if (!card) return null;
 
   return (
     <div className="card" onPointerDown={onPointerDown}>
-      <img
-        className="entity-shape"
-        src={spritePath}
-        alt={entity.name}
-        draggable={false}
-      />
+      <img className="entity-shape" src={spritePath} alt={card.name} draggable={false} />
     </div>
   );
 };

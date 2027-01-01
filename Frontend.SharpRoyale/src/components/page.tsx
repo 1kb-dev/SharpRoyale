@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import GameWindow from "./gameWindow";
 import { assignEntityData } from "../game/EntityData";
+import { assignCardData } from "../game/CardData";
 
 function Page() {
   const [registerResult, setRegisterResult] = useState<string>("");
@@ -12,8 +13,8 @@ function Page() {
     if (didRegister) return;
     didRegister = true;
     (async () => {
-      // Entity metadata must be available before any card or frame renders.
-      await Promise.all([RegisterUser(setRegisterResult), assignEntityData()]);
+      // Catalog metadata must be available before any card or frame renders.
+      await Promise.all([RegisterUser(setRegisterResult), assignEntityData(), assignCardData()]);
       setReady(true);
     })();
   }, []);

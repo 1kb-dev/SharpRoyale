@@ -2,8 +2,8 @@
 
 public enum ActionListOption
 {
-    Spawn,
-    SpawnSpecial,
+    SpawnCard,
+    SpawnEntity,
     Move,
     AttackMelee,
     AttackRanged,

@@ -8,7 +8,18 @@ export interface Entity {
   color: string;
 }
 
-export const ENTITY_DATA: Record<number, Entity> = {};
+const ENTITY_DATA: Record<number, Entity> = {};
+
+export function getEntityData(entityId: number): Entity {
+  return ENTITY_DATA[entityId] ?? {
+    entityId,
+    name: `Entity ${entityId}`,
+    size: [1, 1],
+    radius: 0.5,
+    isConstruction: false,
+    color: "",
+  };
+}
 
 export async function assignEntityData(): Promise<void> {
   try {

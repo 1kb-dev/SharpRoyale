@@ -1,11 +1,12 @@
 import { HubConnectionBuilder, HubConnection } from "@microsoft/signalr";
 import type { MatchEvent } from "./gameEvents";
 
-let connection: HubConnection | null = null;
+export let connection: HubConnection | null = null;
 
 export function connectToMatch(
   matchId: number,
   onEvent: (data: MatchEvent) => void,
+  onOpen: () => Promise<void>,
 ): () => void {
   console.log("Connecting to match with ID:", matchId);
   connection = new HubConnectionBuilder()
@@ -22,6 +23,10 @@ export function connectToMatch(
 
   connection
     .start()
+    .then(async () => {
+      console.log("SignalR connection established.");
+      await onOpen();
+    })
     .catch((err) => console.error("SignalR connection failed:", err));
 
   return () => {
@@ -30,7 +35,7 @@ export function connectToMatch(
 }
 
 export interface SpawnActionValues {
-  entityId: number;
+  cardId: number;
   Position: { x: number; y: number };
 }
 

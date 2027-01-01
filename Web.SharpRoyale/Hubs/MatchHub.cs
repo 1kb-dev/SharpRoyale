@@ -1,9 +1,7 @@
 ﻿using System.Security.Claims;
 using Core.SharpRoyale.GameServices.UserInteractionService;
-using Engine.SharpRoyale;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using Web.SharpRoyale.Infrastructure;
 
 namespace Web.SharpRoyale.Hubs;
 
@@ -21,11 +19,11 @@ public class MatchHub(MatchService matchService) : Hub
 
         await base.OnConnectedAsync();
     }
-    
+
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
         var matchId = GetMatchIdFromRoute(Context.GetHttpContext());
-        
+
         matchService.DisconnectPlayerFromMatch(matchId, GetPlayerId(Context.User));
 
         // exception is null on a clean disconnect, non-null if the connection dropped due to an error
@@ -41,26 +39,6 @@ public class MatchHub(MatchService matchService) : Hub
         }
 
         return Task.CompletedTask;
-    }
-
-    private static int GetMatchIdFromRoute(HttpContext? httpContext)
-    {
-        var routeValue = httpContext?.Request.RouteValues["matchId"]?.ToString();
-        if (!int.TryParse(routeValue, out var matchId))
-            throw new HubException("invalid_match_id");
-
-        return matchId;
-    }
-
-    private static int GetPlayerId(ClaimsPrincipal? user)
-    {
-        var idValue = user?.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (string.IsNullOrWhiteSpace(idValue) || !int.TryParse(idValue, out var playerId))
-        {
-            throw new HubException("invalid_player_id");
-        }
-
-        return playerId;
     }
 
     public record Result(bool Success, string? Error = null)
@@ -100,14 +78,6 @@ public class MatchHub(MatchService matchService) : Hub
         return Result.Ok();
     }
 
-    private UserInteractionOption? MatchUserInteractionOption(string action)
-    {
-        if (Enum.TryParse<UserInteractionOption>(action, true, out var option))
-            return option;
-
-        return null;
-    }
-
     public record struct PlayerInfo(int PlayerId, int MatchId, bool IsMirrored);
     public PlayerInfo GetPlayerInfo()
     {
@@ -132,5 +102,51 @@ public class MatchHub(MatchService matchService) : Hub
 
         }
         return new PlayerInfo(playerId, matchId, playerIsMirrored);
+    }
+
+    public Deck GetPlayerDeck()
+    {
+        int playerId = GetPlayerId(Context.User);
+        foreach (Match match in matchService._matches.Values)
+        {
+            if (match.Players.p1.Id == playerId)
+            {
+                return match.Players.p1.Deck ?? throw new HubException("deck_not_found");
+            }
+
+            if (match.Players.p2.Id == playerId)
+            {
+                return match.Players.p2.Deck ?? throw new HubException("deck_not_found");
+            }
+        }
+        throw new HubException("player_not_found");
+    }
+
+    private static int GetMatchIdFromRoute(HttpContext? httpContext)
+    {
+        var routeValue = httpContext?.Request.RouteValues["matchId"]?.ToString();
+        if (!int.TryParse(routeValue, out var matchId))
+            throw new HubException("invalid_match_id");
+
+        return matchId;
+    }
+
+    private static int GetPlayerId(ClaimsPrincipal? user)
+    {
+        var idValue = user?.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(idValue) || !int.TryParse(idValue, out var playerId))
+        {
+            throw new HubException("invalid_player_id");
+        }
+
+        return playerId;
+    }
+
+    private UserInteractionOption? MatchUserInteractionOption(string action)
+    {
+        if (Enum.TryParse<UserInteractionOption>(action, true, out var option))
+            return option;
+
+        return null;
     }
 }

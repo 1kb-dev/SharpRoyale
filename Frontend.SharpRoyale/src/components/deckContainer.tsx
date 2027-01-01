@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import Card from "./card";
 import { getDeck } from "../services/deckService";
 
@@ -10,12 +10,8 @@ interface DeckContainerProps {
 const DeckContainer = ({ deck, onCardPointerDown }: DeckContainerProps) => {
   return (
     <div className="deck-container">
-      {Object.entries(deck).map(([slotId, entityId]) => (
-        <Card
-          entityId={entityId}
-          key={slotId}
-          onPointerDown={(e) => onCardPointerDown(Number(slotId), e)}
-        />
+      {Object.entries(deck).map(([slotId, cardId]) => (
+        <Card cardId={cardId} key={slotId} onPointerDown={(e) => onCardPointerDown(Number(slotId), e)} />
       ))}
     </div>
   );

@@ -1,6 +1,6 @@
 import { gameState } from "./gameState";
-import { ENTITY_DATA } from "./EntityData";
-import { ENTITY_SPRITES, getSprite, PROJECTILE_SPRITES } from "./spriteHandler";
+import { getEntityData } from "./EntityData";
+import { getEntitySprite, getSprite, PROJECTILE_SPRITES } from "./spriteHandler";
 
 export const TILE_COLS = 18;
 export const TILE_ROWS = 32;
@@ -142,11 +142,11 @@ function renderEntity(
   tileWidth: number,
   tileHeight: number,
 ) {
-  const entityData = ENTITY_DATA[entity.entityId];
-  const spritePath = ENTITY_SPRITES[entity.entityId];
-  const sprite = spritePath ? getSprite(spritePath) : undefined;
-  if (!entityData || !sprite) {
-    console.error(`Sprite not preloaded for entity type: ${entity.entityId}`);
+  const entityData = getEntityData(entity.entityId);
+  const spritePath = getEntitySprite(entity.entityId);
+  const sprite = getSprite(spritePath);
+  if (!sprite) {
+    console.error(`Sprite not preloaded for entity type: ${entity.entityId}, using default sprite`);
     return;
   }
 

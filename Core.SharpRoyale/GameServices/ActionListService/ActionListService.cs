@@ -13,22 +13,21 @@ public record ActionElementResult(
 
 public static class ActionListService
 {
-    public static void AppendActionListSpawn(ActionListValueSpawn values, Match match)
+    public static void AppendActionListSpawnCard(ActionListValueSpawn values, Match match)
     {
         ArgumentNullException.ThrowIfNull(values);
         ArgumentNullException.ThrowIfNull(match);
 
-        var normalizedPosition = NormalizeCenterForSize(values.Position, values.EntityId);
+        var normalizedPosition = NormalizeCardCenterForSize(values.Position, values.EntityId);
         var normalizedValues = values with { Position = normalizedPosition };
 
         match.ActionList.Add(
-            new ActionElement(ActionListOption.Spawn, normalizedValues, DateTime.UtcNow)
+            new ActionElement(ActionListOption.SpawnCard, normalizedValues, DateTime.UtcNow)
         );
         SortActionList(match);
     }
 
-    // System forced entity spawns ( think like the map)
-    public static void AppendActionListSpawnSpecial(ActionListValueSpawn values, Match match)
+    public static void AppendActionListSpawnEntity(ActionListValueSpawn values, Match match)
     {
         ArgumentNullException.ThrowIfNull(values);
         ArgumentNullException.ThrowIfNull(match);
@@ -37,7 +36,7 @@ public static class ActionListService
         var normalizedValues = values with { Position = normalizedPosition };
 
         match.ActionList.Add(
-            new ActionElement(ActionListOption.SpawnSpecial, normalizedValues, DateTime.UtcNow)
+            new ActionElement(ActionListOption.SpawnEntity, normalizedValues, DateTime.UtcNow)
         );
         SortActionList(match);
     }
@@ -99,6 +98,14 @@ public static class ActionListService
         return new Position(x, y);
     }
 
+    private static Position NormalizeCardCenterForSize(Position position, int cardId)
+    {
+        (int width, int height) = CardCatalog.GetSize(cardId);
+        double x = SnapToParity(position.X, width);
+        double y = SnapToParity(position.Y, height);
+        return new Position(x, y);
+    }
+
     private static double SnapToParity(double coordinate, int sizeDimension)
     {
         bool isOdd = sizeDimension % 2 != 0;
@@ -117,11 +124,11 @@ public static class ActionListService
         {
             switch (actionElement.Option)
             {
-                case ActionListOption.Spawn:
-                    ApplySpawnAction(actionElement, match);
+                case ActionListOption.SpawnCard:
+                    ApplySpawnCardAction(actionElement, match);
                     break;
-                case ActionListOption.SpawnSpecial:
-                    ApplySpawnActionSpecial(actionElement, match);
+                case ActionListOption.SpawnEntity:
+                    ApplySpawnEntityAction(actionElement, match);
                     break;
                 case ActionListOption.Move:
                     ApplyMoveAction(actionElement, match);
@@ -167,8 +174,8 @@ public static class ActionListService
     {
         return actionElement.Option switch
         {
-            ActionListOption.Spawn => 0,
-            ActionListOption.SpawnSpecial => 0,
+            ActionListOption.SpawnCard => 0,
+            ActionListOption.SpawnEntity => 0,
             ActionListOption.AttackMelee => 1,
             ActionListOption.Move => 2,
             ActionListOption.Despawn => 3,
@@ -177,51 +184,47 @@ public static class ActionListService
         };
     }
 
-    private static void ApplySpawnAction(ActionElement actionElement, Match match)
+    private static void ApplySpawnEntityAction(ActionElement actionElement, Match match)
     {
         if (actionElement.Values is not ActionListValueSpawn val)
         {
             throw new InvalidOperationException();
         }
-        Entity? success = SpawnService.SpawnService.SpawnSingularEntity(
+        Entity success = SpawnService.SpawnService.SpawnSingularEntity(
             val.EntityId,
             val.Player,
             match,
             val.Position
         );
 
-        if (success is not null)
-        {
-            match.ActionListResult.Add(
-                new ActionElementResult(
-                    success,
-                    actionElement.Option,
-                    new ActionResultValueSpawn(val.Position, val.Player),
-                    actionElement.Time
-                )
-            );
-        }
+        match.ActionListResult.Add(
+            new ActionElementResult(
+                success,
+                actionElement.Option,
+                new ActionResultValueSpawn(val.Position, val.Player),
+                actionElement.Time
+            )
+        );
     }
 
-    private static void ApplySpawnActionSpecial(ActionElement actionElement, Match match)
+    private static void ApplySpawnCardAction(ActionElement actionElement, Match match)
     {
         if (actionElement.Values is not ActionListValueSpawn val)
         {
-            return;
+            throw new InvalidOperationException();
         }
-
-        Entity? success = SpawnService.SpawnService.SpawnSingularEntitySpecial(
+        Entity[] success = SpawnService.SpawnService.SpawnCard(
             val.EntityId,
             val.Player,
             match,
             val.Position
         );
 
-        if (success is not null)
+        foreach (Entity entity in success)
         {
             match.ActionListResult.Add(
                 new ActionElementResult(
-                    success,
+                    entity,
                     actionElement.Option,
                     new ActionResultValueSpawn(val.Position, val.Player),
                     actionElement.Time

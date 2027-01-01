@@ -4,15 +4,15 @@ namespace Core.SharpRoyale.GameServices.DeckService;
 
 public static class DeckService
 {
-    public static int[] GetPlayerDeck(int playerId)
+    public static int[] CreatePlayerDeck(int playerId)
     {
         // Imagine DB call here
-        return [2, 3, 4, 5, 6, 7, 8, 9]; // Entity ID
+        return [(int)CardId.Larries, (int)CardId.Archers, (int)CardId.Larries, (int)CardId.Archers, (int)CardId.Larries, (int)CardId.Larries, (int)CardId.Archers, (int)CardId.Archers];
     }
 
     public static void DeployPlayerDeck(Player player, Match match)
     {
-        player.Deck = new Deck(GetPlayerDeck(player.Id))
+        player.Deck = new Deck(CreatePlayerDeck(player.Id))
         {
             PlayerId = player.Id,
             AssociatedMatch = match,
@@ -34,10 +34,7 @@ public static class DeckService
         }
 
         return deck;
-        */ //TODO: Fix this (low priority), issue happens because AvaibleEnities now contain types directly
+        */ //TODO: Fix this (low priority), issue happens because AvailableEntities now contain types directly
         throw new NotImplementedException();
     }
-
-    public static Entity GetEntityFromId(int id, int playerId, Match match) =>
-        EntityCatalog.CreateEntity(id, playerId, match);
 }
